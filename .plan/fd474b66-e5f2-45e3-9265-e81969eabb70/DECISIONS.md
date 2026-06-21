@@ -52,7 +52,6 @@ project/
    - `"test:watch": "vitest"` — watch mode
    - `"typecheck": "tsc --noEmit"` — TypeScript validation
    - `"dev": "tsx src/index.ts"` — run directly
-Artifacts: `artifacts/terminal_output_mockup___successful_operations__errors__help_text__and_repeat_fl.html`
 
 ## Validation
 ## Validation Strategy
