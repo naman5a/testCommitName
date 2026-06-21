@@ -2,7 +2,6 @@
 import { createRequire } from "node:module";
 import { Command } from "commander";
 import pc from "picocolors";
-import * as readline from "node:readline";
 import { add, subtract, multiply, divide } from "./calculator.js";
 
 const require = createRequire(import.meta.url);
@@ -51,77 +50,6 @@ function compute(
   const [symbol, fn] = OPS[cmd];
   const result = fn(numA, numB);
   return [`${rawA} ${symbol} ${rawB} = ${result}`, undefined as never];
-}
-
-// ── Interactive REPL mode ──────────────────────────────────────────
-
-const MENU = `
-  ${pc.cyan("=== Calculator ===")}
-  1. Add
-  2. Subtract
-  3. Multiply
-  4. Divide
-  5. Exit
-`;
-
-function startRepl(): void {
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-    terminal: true,
-  });
-
-  console.log(pc.cyan("=== Calculator ==="));
-  console.log("1. Add");
-  console.log("2. Subtract");
-  console.log("3. Multiply");
-  console.log("4. Divide");
-  console.log("5. Exit");
-  console.log("");
-
-  function askChoice(): void {
-    rl.question("Choose an operation (1-5): ", (choice) => {
-      const trimmed = choice.trim();
-
-      if (trimmed === "5" || trimmed.toLowerCase() === "exit" || trimmed.toLowerCase() === "quit") {
-        console.log(pc.cyan("Goodbye!"));
-        rl.close();
-        process.exit(0);
-      }
-
-      const cmdMap: Record<string, string> = {
-        "1": "add",
-        "2": "subtract",
-        "3": "multiply",
-        "4": "divide",
-      };
-
-      const cmd = cmdMap[trimmed];
-      if (!cmd) {
-        console.log(pc.yellow(`Invalid choice "${trimmed}". Please enter a number from 1 to 5.`));
-        console.log("");
-        askChoice();
-        return;
-      }
-
-      // Ask for the two numbers
-      rl.question("Enter first number: ", (firstRaw) => {
-        rl.question("Enter second number: ", (secondRaw) => {
-          try {
-            const [output] = compute(cmd, firstRaw.trim(), secondRaw.trim());
-            console.log(pc.green(output));
-          } catch (err) {
-            const message = err instanceof Error ? err.message : String(err);
-            console.log(pc.red(`Error: ${message}`));
-          }
-          console.log("");
-          askChoice();
-        });
-      });
-    });
-  }
-
-  askChoice();
 }
 
 // ── Subcommand dispatch ────────────────────────────────────────────
@@ -188,7 +116,8 @@ function handleSubcommand(args: string[]): void {
 const args = process.argv.slice(2);
 
 if (args.length === 0) {
-  startRepl();
+  program.outputHelp();
+  process.exit(0);
 } else {
   handleSubcommand(args);
 }
