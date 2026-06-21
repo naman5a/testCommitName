@@ -1,8 +1,12 @@
 #!/usr/bin/env node
+import { createRequire } from "node:module";
 import { Command } from "commander";
 import pc from "picocolors";
 import * as readline from "node:readline";
 import { add, subtract, multiply, divide } from "./calculator.js";
+
+const require = createRequire(import.meta.url);
+const pkg = require("../package.json") as { version: string };
 
 // ── Commander setup (for help text, version, and `help <cmd>`) ──────
 const program = new Command();
@@ -10,7 +14,7 @@ const program = new Command();
 program
   .name("calc")
   .description("A simple CLI calculator for basic arithmetic.")
-  .version("0.1.0");
+  .version(pkg.version);
 
 program.command("add <a> <b>").description("Add two numbers");
 program.command("subtract <a> <b>").description("Subtract two numbers");
@@ -131,7 +135,7 @@ function handleSubcommand(args: string[]): void {
 
   // --version / -V → show version
   if (args.includes("--version") || args.includes("-V")) {
-    console.log("0.1.0");
+    console.log(pkg.version);
     process.exit(0);
   }
 
